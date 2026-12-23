@@ -22,6 +22,9 @@ func ReportVerify(report v2.Report) error {
 	if report.CPU.Usage < 0 || report.CPU.Usage > 100 {
 		return fmt.Errorf("CPU.Usage must be between 0 and 100")
 	}
+	if report.CPU.Steal < 0 || report.CPU.Steal > 100 {
+		return fmt.Errorf("CPU.Steal must be between 0 and 100")
+	}
 
 	if report.Load.Load1 < 0 || report.Load.Load1 > 1000 {
 		return fmt.Errorf("Load.Load1 must be non-negative, got %.2f", report.Load.Load1)
@@ -36,6 +39,9 @@ func ReportVerify(report v2.Report) error {
 
 	// [float64] 防止数据溢出
 	if err := checkFloat64("CPU.Usage", report.CPU.Usage); err != nil {
+		return err
+	}
+	if err := checkFloat64("CPU.Steal", report.CPU.Steal); err != nil {
 		return err
 	}
 	if err := checkFloat64("Load.Load1", report.Load.Load1); err != nil {

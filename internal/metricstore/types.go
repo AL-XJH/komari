@@ -76,6 +76,7 @@ var (
 
 const (
 	MetricCPU            = "cpu.usage"
+	MetricCPUSteal       = "cpu.steal"
 	MetricGPU            = "gpu.usage"
 	MetricGPUDeviceUsage = "gpu.device.usage"
 	MetricGPUMem         = "gpu.memory.used"
@@ -107,7 +108,7 @@ var (
 	gpuDeviceRecordMetricNames = []string{MetricGPUDeviceUsage, MetricGPUMem, MetricGPUMemTotal, MetricGPUTemp}
 	recordMetricNames          = append(append([]string(nil), loadRecordMetricNames...), gpuDeviceRecordMetricNames...)
 	pingMetricNames            = []string{MetricPingLatency, MetricPingLoss}
-	builtinMetricNames         = append(append([]string(nil), recordMetricNames...), pingMetricNames...)
+	builtinMetricNames         = append(append(append([]string(nil), recordMetricNames...), pingMetricNames...), MetricCPUSteal)
 )
 
 type Definition struct {
@@ -677,7 +678,7 @@ func LoadTypeMetricNames(loadType string) []string {
 	var names []string
 	switch loadType {
 	case "cpu":
-		return []string{MetricCPU}
+		return []string{MetricCPU, MetricCPUSteal}
 	case "gpu":
 		names = []string{MetricGPU}
 	case "ram":

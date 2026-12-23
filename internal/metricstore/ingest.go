@@ -428,6 +428,7 @@ func reportMetricPoints(r v2.Report, trafficUp, trafficDown int64) []Point {
 	eid, ts := r.UUID, r.UpdatedAt
 	pts := []Point{
 		{MetricName: MetricCPU, EntityID: eid, Timestamp: ts, Value: r.CPU.Usage},
+		{MetricName: MetricCPUSteal, EntityID: eid, Timestamp: ts, Value: r.CPU.Steal},
 		{MetricName: MetricRAM, EntityID: eid, Timestamp: ts, Value: float64(r.Ram.Used)},
 		{MetricName: MetricSwap, EntityID: eid, Timestamp: ts, Value: float64(r.Swap.Used)},
 		{MetricName: MetricLoad, EntityID: eid, Timestamp: ts, Value: r.Load.Load1},
