@@ -545,6 +545,7 @@ func getNodeRecentStatus(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rp
 		Client         string    `json:"client"`
 		Time           time.Time `json:"time"`
 		Cpu            float32   `json:"cpu"`
+		CpuSteal       float32   `json:"cpu_steal"`
 		Gpu            float32   `json:"gpu"`
 		Ram            int64     `json:"ram"`
 		RamTotal       int64     `json:"ram_total"`
@@ -581,6 +582,7 @@ func getNodeRecentStatus(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rp
 			Client:         params.UUID,
 			Time:           r.UpdatedAt,
 			Cpu:            float32(r.CPU.Usage),
+			CpuSteal:       float32(r.CPU.Steal),
 			Gpu:            gpuUsageFromReport(&r),
 			Ram:            r.Ram.Used,
 			RamTotal:       r.Ram.Total,
