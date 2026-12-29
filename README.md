@@ -1,5 +1,7 @@
 # Komari
 
+AL-XJH 定制版的分支、发行版与安装说明见 [CUSTOM.md](CUSTOM.md)。
+
 ![Badge](https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgithub.com%2Fkomari-monitor%2Fkomari&label=&icon=github&color=%23a370f7&message=&style=flat&tz=UTC)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/komari-monitor/komari)
 

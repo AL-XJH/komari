@@ -87,11 +87,11 @@ type Report struct {
 }
 
 type CPUReport struct {
-	Name  string  `json:"name,omitempty"`
-	Cores int     `json:"cores,omitempty"`
-	Arch  string  `json:"arch,omitempty"`
-	Usage float64 `json:"usage,omitempty"`
-	Steal float64 `json:"steal"`
+	Name  string   `json:"name,omitempty"`
+	Cores int      `json:"cores,omitempty"`
+	Arch  string   `json:"arch,omitempty"`
+	Usage float64  `json:"usage,omitempty"`
+	Steal *float64 `json:"steal,omitempty"`
 }
 
 type GPUDetailReport struct {

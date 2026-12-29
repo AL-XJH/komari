@@ -4,13 +4,13 @@ description: Clone komari-web, build the default theme, and optionally upload it
 inputs:
   node-version:
     description: Node.js version used to build komari-web.
-    default: "23"
+    default: "24"
   repository:
     description: komari-web repository URL.
     default: https://github.com/komari-monitor/komari-web
   ref:
-    description: Optional komari-web ref to build. Uses the repository default branch when empty.
-    default: ""
+    description: komari-web commit or ref to build. Empty uses upstream main.
+    default: "aba69cf6e98fe7aaab4f3f532d7a757db71502ec"
   artifact-name:
     description: Optional artifact name for the packed frontend theme.
     default: ""
@@ -65,11 +65,11 @@ runs:
         fi
         set -x
         rm -rf komari-web
-        if [ -n "${INPUT_REF}" ]; then
-          git clone --depth=1 --branch "${INPUT_REF}" -- "${INPUT_REPO}" komari-web
-        else
-          git clone --depth=1 -- "${INPUT_REPO}" komari-web
-        fi
+        git init komari-web
+        git -C komari-web remote add origin "${INPUT_REPO}"
+        git -C komari-web fetch --depth=1 origin "${INPUT_REF:-main}"
+        git -C komari-web switch --detach FETCH_HEAD
+        node scripts/customize-frontend.mjs komari-web
         cd komari-web
         # Older theme refs may predate the npm lockfile.
         if [ -f package-lock.json ]; then
@@ -78,6 +78,7 @@ runs:
           npm install --include=dev
         fi
         npm run build
+        cp .komari-custom-build.json dist/komari-custom-build.json
         cd ..
 
         mkdir -p web/public/defaultTheme

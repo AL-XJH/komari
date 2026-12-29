@@ -248,13 +248,17 @@ func TestReportStoresStealAlongsideCPU(t *testing.T) {
 	base := time.Now().UTC().Truncate(time.Minute)
 	for i, steal := range []float64{0, 3.5, 0} {
 		r := v2.Report{UUID: "node-steal", UpdatedAt: base.Add(time.Duration(i) * time.Second),
-			CPU: v2.CPUReport{Usage: 8, Steal: steal}}
+			CPU: v2.CPUReport{Usage: 8, Steal: &steal}}
 		if _, err := WriteReport(ctx, r); err != nil {
 			t.Fatal(err)
 		}
 	}
+	if _, err := WriteReport(ctx, v2.Report{UUID: "node-steal", UpdatedAt: base.Add(3 * time.Second),
+		CPU: v2.CPUReport{Usage: 8}}); err != nil {
+		t.Fatal(err)
+	}
 	assertMetricValues(t, s, MetricCPUSteal, "node-steal", base.Add(-time.Second), base.Add(time.Minute), []float64{0, 3.5, 0})
-	assertMetricValues(t, s, MetricCPU, "node-steal", base.Add(-time.Second), base.Add(time.Minute), []float64{8, 8, 8})
+	assertMetricValues(t, s, MetricCPU, "node-steal", base.Add(-time.Second), base.Add(time.Minute), []float64{8, 8, 8, 8})
 }
 
 func TestWriteReportStoresMinuteMetricsAndResetAwareTraffic(t *testing.T) {
