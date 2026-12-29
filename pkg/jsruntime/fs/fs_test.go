@@ -69,8 +69,10 @@ func TestRegisterFileConcurrentResourceClose(t *testing.T) {
 			if count := module.OpenFileCount(); count != 0 {
 				t.Fatalf("trial %d: shutdown left %d handles (fd=%d err=%v)", trial, count, fd, err)
 			}
-			if _, statErr := file.Stat(); !errors.Is(statErr, os.ErrClosed) {
-				t.Fatalf("trial %d: file not closed after shutdown: %v", trial, statErr)
+			// Stat on Windows can return ERROR_INVALID_HANDLE for a closed file.
+			// Read checks the Go descriptor on all platforms (an open empty file returns EOF).
+			if _, readErr := file.Read(make([]byte, 1)); !errors.Is(readErr, os.ErrClosed) {
+				t.Fatalf("trial %d: file not closed after shutdown: %v", trial, readErr)
 			}
 		}()
 	}

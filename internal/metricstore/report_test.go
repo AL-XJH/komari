@@ -241,6 +241,22 @@ func TestReportBatchRetryDoesNotCountHistoricalTraffic(t *testing.T) {
 	}
 }
 
+func TestReportStoresStealAlongsideCPU(t *testing.T) {
+	ctx := context.Background()
+	policy := defaultRollupPolicy()
+	s := useReportTestStore(t, &policy)
+	base := time.Now().UTC().Truncate(time.Minute)
+	for i, steal := range []float64{0, 3.5, 0} {
+		r := v2.Report{UUID: "node-steal", UpdatedAt: base.Add(time.Duration(i) * time.Second),
+			CPU: v2.CPUReport{Usage: 8, Steal: steal}}
+		if _, err := WriteReport(ctx, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	assertMetricValues(t, s, MetricCPUSteal, "node-steal", base.Add(-time.Second), base.Add(time.Minute), []float64{0, 3.5, 0})
+	assertMetricValues(t, s, MetricCPU, "node-steal", base.Add(-time.Second), base.Add(time.Minute), []float64{8, 8, 8})
+}
+
 func TestWriteReportStoresMinuteMetricsAndResetAwareTraffic(t *testing.T) {
 	ctx := context.Background()
 	policy := defaultRollupPolicy()
